@@ -119,15 +119,16 @@ sudo systemctl enable --now xrdp >/dev/null
 sudo systemctl enable --now ssh.socket >/dev/null 2>&1 || sudo systemctl enable --now ssh >/dev/null
 
 ip="$(hostname -I | awk '{print $1}')"
+name="$(hostname)"
 cat <<EOF
 
 Done. Reboot to apply everything:  sudo reboot
 
 Guacamole connections for this machine ($ip):
-  Bench PC          RDP  $ip:3389  your Mint login, security "TLS",
-                    ignore certificate, 24-bit color, fixed width/height,
-                    resize method blank, no concurrency limits
-  Bench PC - Reset  clone of the above with color depth 16-bit and
-                    initial program /usr/local/bin/kill-xrdp-sessions
-  Bench PC - SSH    SSH  $ip:22  your Mint login
+  $name           RDP  $ip:3389  your Mint login, security "TLS",
+      ignore certificate, 24-bit color, fixed width/height,
+      resize method blank, no concurrency limits
+  $name - Reset   clone of the above with color depth 16-bit and
+      initial program /usr/local/bin/kill-xrdp-sessions
+  $name - SSH     SSH  $ip:22  your Mint login
 EOF

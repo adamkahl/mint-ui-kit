@@ -98,6 +98,12 @@ set_if() {
   [ "$cur" = "$3" ] || xfconf-query -c "$1" -p "$2" -s "$3" 2>/dev/null
 }
 
+gnome_set() {
+  # gnome_set <key> <value>: org.gnome.desktop.interface, only when it changes
+  cur=$(gsettings get org.gnome.desktop.interface "$1" 2>/dev/null) || return 0
+  [ "$cur" = "'$2'" ] || gsettings set org.gnome.desktop.interface "$1" "$2" 2>/dev/null
+}
+
 apply_theme() {
   # apply_theme light|dark
   if [ "$1" = dark ]; then gtk=$DARK_GTK; wm=$DARK_WM; icons=$DARK_ICONS; scheme=prefer-dark
@@ -109,7 +115,10 @@ apply_theme() {
   has_dir "$wm" xfwm4 $THEME_DIRS && set_if xfwm4 /general/theme "$wm"
   # shellcheck disable=SC2086
   has_dir "$icons" "" $ICON_DIRS && set_if xsettings /Net/IconThemeName "$icons"
-  gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null
+  # GTK4/libadwaita and Flatpak apps read the GNOME settings, not XFCE's: keep them in step
+  gnome_set gtk-theme "$gtk"
+  gnome_set icon-theme "$icons"
+  gnome_set color-scheme "$scheme"
   # Solid light/dark dock to match (themes installed by install-ui.sh)
   [ "$DOCK_STYLE" = plank ] && plank_set theme "'mint-ui-kit-$1'"
 }
